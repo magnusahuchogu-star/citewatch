@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "amplify:CreateDeployment",
+        "amplify:StartDeployment",
+        "amplify:GetJob",
+        "amplify:ListJobs"
+      ],
+      "Resource": [
+        "arn:aws:amplify:us-east-1:745914011338:apps/d19a6dohnmwfy9",
+        "arn:aws:amplify:us-east-1:745914011338:apps/d19a6dohnmwfy9/branches/main",
+        "arn:aws:amplify:us-east-1:745914011338:apps/d19a6dohnmwfy9/branches/main/jobs/*"
+      ]
+    }
+  ]
+}

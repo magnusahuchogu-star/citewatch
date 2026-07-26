@@ -1,0 +1,47 @@
+name: Deploy to AWS Amplify
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: us-east-1
+          role-to-assume: arn:aws:iam::745914011338:role/GitHubActionsAmplifyDeployRole
+
+      - name: Deploy to Amplify
+        env:
+          APP_ID: d19a6dohnmwfy9
+          BRANCH: main
+        run: |
+          cd dist
+          zip -r ../deploy.zip .
+          cd ..
+          DEPLOY=$(aws amplify create-deployment --app-id "$APP_ID" --branch-name "$BRANCH" --output json)
+          JOB_ID=$(echo "$DEPLOY" | python3 -c "import sys,json; print(json.load(sys.stdin)['jobId'])")
+          ZIP_URL=$(echo "$DEPLOY" | python3 -c "import sys,json; print(json.load(sys.stdin)['zipUploadUrl'])")
+          curl -s -T deploy.zip -H "Content-Type: application/zip" "$ZIP_URL"
+          aws amplify start-deployment --app-id "$APP_ID" --branch-name "$BRANCH" --job-id "$JOB_ID"
